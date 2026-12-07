@@ -24,13 +24,17 @@ export const metadata: Metadata = {
   },
   description:
     'Original perfumes and fragrances from popular international brands at FM CLICK in Dh. Kudahuvadhoo, Maldives. Gift wrapping, free delivery and FM CLICK Rewards.',
-  generator: 'v0.app',
+  applicationName: 'FM CLICK',
   openGraph: {
     title: 'FM CLICK Perfume Shop',
     description: 'Find Your Fragrance. Express Yourself.',
     images: ['/images/storefront-night.jpg'],
   },
-  icons: { icon: '/images/logo-mark.png', apple: '/images/logo-mark.png' },
+  icons: {
+    icon: [{ url: '/images/logo-mark.png', type: 'image/png' }],
+    shortcut: '/images/logo-mark.png',
+    apple: '/images/logo-mark.png',
+  },
 }
 
 export const viewport: Viewport = {
