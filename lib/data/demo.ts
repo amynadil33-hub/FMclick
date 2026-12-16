@@ -155,6 +155,9 @@ export const demoRepo: Repo = {
   async getMember(id) {
     return demoState().db.members.find((m) => m.id === id) ?? null
   },
+  async listMembers() {
+    return [...demoState().db.members].sort((a, b) => a.fullName.localeCompare(b.fullName))
+  },
   async searchMembers(query, limit = 20) {
     const q = query.trim().toUpperCase()
     const members = demoState().db.members

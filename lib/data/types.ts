@@ -51,6 +51,7 @@ export interface Repo {
 
   getMemberForUser(userId: string): Promise<Member | null>
   getMember(id: string): Promise<Member | null>
+  listMembers(): Promise<Member[]>
   searchMembers(query: string, limit?: number): Promise<Member[]>
   listTransactions(filter: { memberId?: string; query?: string; limit?: number }): Promise<LoyaltyTx[]>
   listClaims(memberId: string): Promise<BenefitClaim[]>

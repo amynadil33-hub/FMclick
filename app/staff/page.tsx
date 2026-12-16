@@ -30,7 +30,7 @@ export default async function StaffPage({
   const params = await searchParams
   const query = (params.q ?? '').trim().slice(0, 60)
   const [results, member] = await Promise.all([
-    query ? repo.searchMembers(query, 10) : Promise.resolve([]),
+    query ? repo.searchMembers(query, 50) : repo.listMembers(),
     params.member ? repo.getMember(params.member) : Promise.resolve(null),
   ])
 
@@ -38,7 +38,7 @@ export default async function StaffPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="font-serif text-3xl font-semibold">Counter</h1>
-        <p className="text-sm text-muted-foreground">Find the customer by member code, phone or name.</p>
+        <p className="text-sm text-muted-foreground">Select an existing customer or search by member code, phone or name.</p>
       </div>
 
       <form role="search" className="flex gap-2">
@@ -52,9 +52,28 @@ export default async function StaffPage({
         </button>
       </form>
 
-      {query && (
+      <section className="flex flex-col gap-3" aria-labelledby="customer-list-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="customer-list-heading" className="font-serif text-xl font-semibold">
+              {query ? 'Search results' : 'All customers'}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {results.length === 1 ? '1 customer' : `${results.length} customers`}
+            </p>
+          </div>
+          {query && (
+            <Link href="/staff" className="text-sm font-medium text-bronze underline underline-offset-4">
+              Show all customers
+            </Link>
+          )}
+        </div>
         <ul className="divide-y divide-border rounded-md border border-border">
-          {results.length === 0 && <li className="px-4 py-3 text-sm text-muted-foreground">No members found.</li>}
+          {results.length === 0 && (
+            <li className="px-4 py-3 text-sm text-muted-foreground">
+              {query ? 'No customers found.' : 'No customers have been enrolled yet.'}
+            </li>
+          )}
           {results.map((m) => (
             <li key={m.id}>
               <Link
@@ -70,7 +89,7 @@ export default async function StaffPage({
             </li>
           ))}
         </ul>
-      )}
+      </section>
 
       {params.enrol && !member && (
         <Panel title="Enrol a new member">

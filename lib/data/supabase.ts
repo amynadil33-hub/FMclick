@@ -294,6 +294,11 @@ export const supabaseRepo: Repo = {
     const { data } = await supabase.from('members').select('*').eq('id', id).maybeSingle()
     return data ? mapMember(data) : null
   },
+  async listMembers() {
+    const supabase = await createClient()
+    const { data } = await supabase.from('members').select('*').order('full_name')
+    return (data ?? []).map(mapMember)
+  },
   async searchMembers(query, limit = 20) {
     const supabase = await createClient()
     const q = query.trim()
