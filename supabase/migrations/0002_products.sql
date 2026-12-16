@@ -22,7 +22,12 @@ grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
 
 drop policy if exists products_read on public.products;
-create policy products_read on public.products for select to anon, authenticated
+drop policy if exists products_public_read on public.products;
+create policy products_public_read on public.products for select to anon
+  using (is_active);
+
+drop policy if exists products_authenticated_read on public.products;
+create policy products_authenticated_read on public.products for select to authenticated
   using (is_active or public.app_role() = 'admin');
 
 drop policy if exists products_admin_insert on public.products;
