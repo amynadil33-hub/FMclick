@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 
 const NAV = [
   { href: '/', label: 'Home' },
+  { href: '/products', label: 'Products' },
   { href: '/about', label: 'About' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/services', label: 'Services' },
@@ -35,7 +36,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref: string | null }) 
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7 text-sm tracking-wide">
+          <ul className="flex items-center gap-5 text-sm tracking-wide lg:gap-7">
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link

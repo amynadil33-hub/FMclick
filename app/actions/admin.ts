@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { actorWithRole } from '@/lib/auth'
 import type { GalleryCategory } from '@/lib/content'
 import { repo } from '@/lib/data'
-import type { GalleryInput } from '@/lib/data/types'
+import type { GalleryInput, ProductInput } from '@/lib/data/types'
 import type { Role } from '@/lib/loyalty/types'
 import type { FormState } from './auth'
 
@@ -29,6 +29,18 @@ function galleryInput(formData: FormData): GalleryInput | string {
   if (alt.length < 5) return 'Describe the image for visitors using screen readers (alt text).'
   if (!CATEGORIES.includes(category)) return 'Choose a category.'
   return { title, alt, caption, category }
+}
+
+function productInput(formData: FormData): ProductInput | string {
+  const brand = text(formData, 'brand', 80)
+  const name = text(formData, 'name', 100)
+  const detail = text(formData, 'detail', 120)
+  const price = Number(String(formData.get('price') ?? '').replace(/,/g, ''))
+  if (brand.length < 2) return 'Enter the brand name.'
+  if (name.length < 2) return 'Enter the product name.'
+  if (detail.length < 2) return 'Enter the fragrance type and size.'
+  if (!Number.isFinite(price) || price <= 0 || price > 99999.99) return 'Enter a valid MVR price.'
+  return { brand, name, detail, price: Math.round(price * 100) / 100, isActive: formData.get('isActive') === 'on' }
 }
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -96,6 +108,43 @@ export async function moveGalleryImage(formData: FormData) {
 export async function deleteGalleryImage(formData: FormData) {
   if (!(await actorWithRole(['admin']))) return
   await repo.deleteGalleryImage(String(formData.get('id')))
+  refreshSite()
+}
+
+export async function addProduct(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await actorWithRole(['admin']))) return { error: 'Not authorised.' }
+  const input = productInput(formData)
+  if (typeof input === 'string') return { error: input }
+  const file = formData.get('file')
+  if (!(file instanceof File) || file.size === 0) return { error: 'Choose a product image.' }
+  if (!IMAGE_TYPES.includes(file.type)) return { error: 'Upload a JPG, PNG or WebP image.' }
+  if (file.size > MAX_UPLOAD) return { error: 'Images must be 5 MB or smaller.' }
+  const result = await repo.addProduct(input, file)
+  if (!result.ok) return { error: result.error }
+  refreshSite()
+  return { message: 'Product added.' }
+}
+
+export async function updateProduct(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await actorWithRole(['admin']))) return { error: 'Not authorised.' }
+  const input = productInput(formData)
+  if (typeof input === 'string') return { error: input }
+  const result = await repo.updateProduct(String(formData.get('id')), input)
+  if (!result.ok) return { error: result.error }
+  refreshSite()
+  return { message: 'Product saved.' }
+}
+
+export async function moveProduct(formData: FormData) {
+  if (!(await actorWithRole(['admin']))) return
+  const direction = formData.get('direction') === 'up' ? -1 : 1
+  await repo.moveProduct(String(formData.get('id')), direction)
+  refreshSite()
+}
+
+export async function deleteProduct(formData: FormData) {
+  if (!(await actorWithRole(['admin']))) return
+  await repo.deleteProduct(String(formData.get('id')))
   refreshSite()
 }
 

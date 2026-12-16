@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false } }
 const NAV = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/content', label: 'Content' },
+  { href: '/admin/products', label: 'Products' },
   { href: '/admin/gallery', label: 'Gallery' },
   { href: '/admin/transactions', label: 'Transactions' },
   { href: '/staff', label: 'Counter' },

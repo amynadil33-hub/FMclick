@@ -19,13 +19,16 @@ import {
   type DemoDB,
 } from '@/lib/loyalty/demo-db'
 import type { Repo, StaffUser } from './types'
+import { DEFAULT_PRODUCTS, type Product } from '@/lib/products'
 
 interface DemoState {
   db: DemoDB
   settings: SiteSettings
   services: Service[]
   gallery: GalleryImage[]
+  products: Product[]
   nextImage: number
+  nextProduct: number
 }
 
 const globalStore = globalThis as unknown as { __fmclickDemo?: DemoState }
@@ -37,7 +40,9 @@ export function demoState(): DemoState {
       settings: { ...DEFAULT_SETTINGS },
       services: DEFAULT_SERVICES.map((s) => ({ ...s })),
       gallery: DEFAULT_GALLERY.map((g) => ({ ...g })),
+      products: DEFAULT_PRODUCTS.map((p) => ({ ...p })),
       nextImage: 100,
+      nextProduct: 100,
     }
   }
   return globalStore.__fmclickDemo
@@ -100,6 +105,47 @@ export const demoRepo: Repo = {
   async deleteGalleryImage(id) {
     const state = demoState()
     state.gallery = state.gallery.filter((g) => g.id !== id)
+    return ok
+  },
+  async listProducts(includeInactive = false) {
+    return demoState().products
+      .filter((p) => includeInactive || p.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+  },
+  async addProduct(input, file) {
+    if (file.size > MAX_DEMO_UPLOAD) {
+      return { ok: false, error: 'Demo mode accepts images up to 2 MB. Connect Supabase for full uploads.' }
+    }
+    const state = demoState()
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const maxOrder = Math.max(0, ...state.products.map((p) => p.sortOrder))
+    state.products.push({
+      id: `product_${state.nextProduct++}`,
+      ...input,
+      imageUrl: `data:${file.type};base64,${buffer.toString('base64')}`,
+      storagePath: null,
+      sortOrder: maxOrder + 1,
+    })
+    return ok
+  },
+  async updateProduct(id, input) {
+    const product = demoState().products.find((p) => p.id === id)
+    if (!product) return { ok: false, error: 'Product not found.' }
+    Object.assign(product, input)
+    return ok
+  },
+  async moveProduct(id, direction) {
+    const sorted = [...demoState().products].sort((a, b) => a.sortOrder - b.sortOrder)
+    const index = sorted.findIndex((p) => p.id === id)
+    const swap = sorted[index + direction]
+    if (index < 0 || !swap) return ok
+    const current = sorted[index]
+    ;[current.sortOrder, swap.sortOrder] = [swap.sortOrder, current.sortOrder]
+    return ok
+  },
+  async deleteProduct(id) {
+    const state = demoState()
+    state.products = state.products.filter((p) => p.id !== id)
     return ok
   },
 

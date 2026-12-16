@@ -4,14 +4,17 @@ import { useActionState } from 'react'
 import type { FormState } from '@/app/actions/auth'
 import {
   addGalleryImage,
+  addProduct,
   reverseTransactionAction,
   saveService,
   saveSettings,
   setRoleAction,
+  updateProduct,
   updateGalleryImage,
 } from '@/app/actions/admin'
 import { Field, FormMessage, SubmitButton, inputClass } from '@/components/forms'
 import type { GalleryImage, Service, SiteSettings } from '@/lib/content'
+import type { Product } from '@/lib/products'
 
 const initial: FormState = {}
 
@@ -132,6 +135,82 @@ export function EditImageForm({ image }: { image: GalleryImage }) {
         <FormMessage state={state} />
         <SubmitButton variant="outline" pendingLabel="Saving" className="self-start">
           Save details
+        </SubmitButton>
+      </div>
+    </form>
+  )
+}
+
+function ProductFields({ product, prefix }: { product?: Product; prefix: string }) {
+  return (
+    <>
+      <Field label="Brand" htmlFor={`${prefix}-brand`}>
+        <input id={`${prefix}-brand`} name="brand" required defaultValue={product?.brand} className={inputClass} />
+      </Field>
+      <Field label="Product name" htmlFor={`${prefix}-name`}>
+        <input id={`${prefix}-name`} name="name" required defaultValue={product?.name} className={inputClass} />
+      </Field>
+      <Field label="Type and size" htmlFor={`${prefix}-detail`} hint="Example: Eau de Parfum · 100 ml">
+        <input id={`${prefix}-detail`} name="detail" required defaultValue={product?.detail} className={inputClass} />
+      </Field>
+      <Field label="Price (MVR)" htmlFor={`${prefix}-price`}>
+        <input
+          id={`${prefix}-price`}
+          name="price"
+          type="number"
+          min="0.01"
+          max="99999.99"
+          step="0.01"
+          required
+          defaultValue={product?.price}
+          className={`${inputClass} ltr-num`}
+        />
+      </Field>
+      <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+        <input name="isActive" type="checkbox" defaultChecked={product?.isActive ?? true} className="size-4 accent-[var(--bronze)]" />
+        Show this product on the public products page
+      </label>
+    </>
+  )
+}
+
+export function AddProductForm() {
+  const [state, action] = useActionState(addProduct, initial)
+  return (
+    <form action={action} className="grid gap-4 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <Field label="Product image" htmlFor="product-new-file" hint="JPG, PNG or WebP, up to 5 MB.">
+          <input
+            id="product-new-file"
+            name="file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+            className={inputClass}
+          />
+        </Field>
+      </div>
+      <ProductFields prefix="product-new" />
+      <div className="flex flex-col gap-3 sm:col-span-2">
+        <FormMessage state={state} />
+        <SubmitButton pendingLabel="Adding" className="self-start">
+          Add product
+        </SubmitButton>
+      </div>
+    </form>
+  )
+}
+
+export function EditProductForm({ product }: { product: Product }) {
+  const [state, action] = useActionState(updateProduct, initial)
+  return (
+    <form action={action} className="grid gap-3 sm:grid-cols-2">
+      <input type="hidden" name="id" value={product.id} />
+      <ProductFields product={product} prefix={`product-${product.id}`} />
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <FormMessage state={state} />
+        <SubmitButton variant="outline" pendingLabel="Saving" className="self-start">
+          Save product
         </SubmitButton>
       </div>
     </form>

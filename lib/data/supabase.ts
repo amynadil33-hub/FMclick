@@ -2,6 +2,7 @@ import 'server-only'
 import { DEFAULT_SETTINGS, type GalleryImage, type Service, type SiteSettings } from '@/lib/content'
 import { BENEFIT_KINDS, type BenefitKind, type Result, type TierId } from '@/lib/loyalty/engine'
 import type { BenefitClaim, LoyaltyTx, Member, Role } from '@/lib/loyalty/types'
+import type { Product } from '@/lib/products'
 import { createClient } from '@/lib/supabase/server'
 import type { Repo, StaffUser } from './types'
 
@@ -198,6 +199,86 @@ export const supabaseRepo: Repo = {
     const supabase = await createClient()
     const { data } = await supabase.from('gallery_images').select('storage_path').eq('id', id).maybeSingle()
     const { error } = await supabase.from('gallery_images').delete().eq('id', id)
+    if (error) return fail(error)
+    if (data?.storage_path) await supabase.storage.from('gallery').remove([data.storage_path])
+    return ok
+  },
+  async listProducts(includeInactive = false) {
+    const supabase = await createClient()
+    let request = supabase.from('products').select('*').order('sort_order')
+    if (!includeInactive) request = request.eq('is_active', true)
+    const { data } = await request
+    return (data ?? []).map<Product>((r) => ({
+      id: r.id,
+      brand: r.brand,
+      name: r.name,
+      detail: r.detail,
+      price: Number(r.price_mvr),
+      imageUrl: r.image_url,
+      storagePath: r.storage_path,
+      isActive: r.is_active,
+      sortOrder: r.sort_order,
+    }))
+  },
+  async addProduct(input, file) {
+    const supabase = await createClient()
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
+    const path = `products/${crypto.randomUUID()}.${ext}`
+    const upload = await supabase.storage.from('gallery').upload(path, file, { contentType: file.type })
+    if (upload.error) return fail(upload.error)
+    const { data: pub } = supabase.storage.from('gallery').getPublicUrl(path)
+    const { data: last } = await supabase
+      .from('products')
+      .select('sort_order')
+      .order('sort_order', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    const { error } = await supabase.from('products').insert({
+      brand: input.brand,
+      name: input.name,
+      detail: input.detail,
+      price_mvr: input.price,
+      is_active: input.isActive,
+      image_url: pub.publicUrl,
+      storage_path: path,
+      sort_order: (last?.sort_order ?? 0) + 1,
+    })
+    if (error) {
+      await supabase.storage.from('gallery').remove([path])
+      return fail(error)
+    }
+    return ok
+  },
+  async updateProduct(id, input) {
+    const supabase = await createClient()
+    const { error } = await supabase
+      .from('products')
+      .update({
+        brand: input.brand,
+        name: input.name,
+        detail: input.detail,
+        price_mvr: input.price,
+        is_active: input.isActive,
+      })
+      .eq('id', id)
+    return error ? fail(error) : ok
+  },
+  async moveProduct(id, direction) {
+    const products = await this.listProducts(true)
+    const index = products.findIndex((p) => p.id === id)
+    const swap = products[index + direction]
+    if (index < 0 || !swap) return ok
+    const supabase = await createClient()
+    const current = products[index]
+    const a = await supabase.from('products').update({ sort_order: swap.sortOrder }).eq('id', current.id)
+    if (a.error) return fail(a.error)
+    const b = await supabase.from('products').update({ sort_order: current.sortOrder }).eq('id', swap.id)
+    return b.error ? fail(b.error) : ok
+  },
+  async deleteProduct(id) {
+    const supabase = await createClient()
+    const { data } = await supabase.from('products').select('storage_path').eq('id', id).maybeSingle()
+    const { error } = await supabase.from('products').delete().eq('id', id)
     if (error) return fail(error)
     if (data?.storage_path) await supabase.storage.from('gallery').remove([data.storage_path])
     return ok

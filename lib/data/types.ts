@@ -1,6 +1,7 @@
 import type { GalleryCategory, GalleryImage, Service, SiteSettings } from '@/lib/content'
 import type { BenefitKind, Result } from '@/lib/loyalty/engine'
 import type { Actor, BenefitClaim, LoyaltyTx, Member, MemberInput, Role } from '@/lib/loyalty/types'
+import type { Product } from '@/lib/products'
 
 export interface Stats {
   members: number
@@ -24,6 +25,14 @@ export interface GalleryInput {
   category: GalleryCategory
 }
 
+export interface ProductInput {
+  brand: string
+  name: string
+  detail: string
+  price: number
+  isActive: boolean
+}
+
 export interface Repo {
   getSettings(): Promise<SiteSettings>
   updateSettings(patch: Partial<SiteSettings>): Promise<Result<null>>
@@ -34,6 +43,11 @@ export interface Repo {
   updateGalleryImage(id: string, input: GalleryInput): Promise<Result<null>>
   moveGalleryImage(id: string, direction: -1 | 1): Promise<Result<null>>
   deleteGalleryImage(id: string): Promise<Result<null>>
+  listProducts(includeInactive?: boolean): Promise<Product[]>
+  addProduct(input: ProductInput, file: File): Promise<Result<null>>
+  updateProduct(id: string, input: ProductInput): Promise<Result<null>>
+  moveProduct(id: string, direction: -1 | 1): Promise<Result<null>>
+  deleteProduct(id: string): Promise<Result<null>>
 
   getMemberForUser(userId: string): Promise<Member | null>
   getMember(id: string): Promise<Member | null>
