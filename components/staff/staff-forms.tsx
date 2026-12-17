@@ -4,7 +4,7 @@ import { useActionState } from 'react'
 import type { FormState } from '@/app/actions/auth'
 import { claimBenefitAction, enrolMemberAction, processSale, type SaleState } from '@/app/actions/staff'
 import { Field, FormMessage, SubmitButton, inputClass } from '@/components/forms'
-import { formatMvr, formatPoints, type BenefitStatus } from '@/lib/loyalty/engine'
+import { REDEMPTION_MIN, formatMvr, formatPoints, redeemablePoints, type BenefitStatus } from '@/lib/loyalty/engine'
 
 const toMvrInput = (laari?: number) => (laari === undefined ? '' : (laari / 100).toFixed(2))
 
@@ -17,8 +17,10 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   )
 }
 
-export function SaleForm({ memberId, redeemable, available }: { memberId: string; redeemable: boolean; available: number }) {
+export function SaleForm({ memberId, available }: { memberId: string; available: number }) {
   const [state, action] = useActionState<SaleState, FormData>(processSale, { step: 'edit' })
+  const spendable = redeemablePoints(available)
+  const redeemable = spendable > 0
 
   if (state.step === 'done') {
     return (
@@ -92,7 +94,13 @@ export function SaleForm({ memberId, redeemable, available }: { memberId: string
       <Field
         label="Store credit to use (MVR)"
         htmlFor="credit"
-        hint={redeemable ? `Up to ${formatMvr(available)} available. Leave empty for none.` : 'Redemption unlocks at 1,000 available points.'}
+        hint={
+          redeemable
+            ? `Up to ${formatMvr(spendable)} can be used. The first 1,000 points remain locked.`
+            : available >= REDEMPTION_MIN
+              ? 'The first 1,000 points remain locked. Earn additional points to use as credit.'
+              : 'Build a 1,000-point locked balance first. Only additional points can be used.'
+        }
       >
         <input
           id="credit"

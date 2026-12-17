@@ -86,28 +86,35 @@ describe('FM CLICK Rewards', () => {
       staff,
     )
     assert.equal(result.ok, false)
-    if (!result.ok) assert.match(result.error, /1 more points to unlock redemption/)
+    if (!result.ok) assert.match(result.error, /1 more points are needed/)
     assert.equal(ibrahim.available, 999 * POINT)
   })
 
-  it('lets 1,000 points pay for an MVR 1,000 perfume with zero cash due, keeping Category 3', () => {
+  it('keeps the first 1,000 points locked and allows only additional points to be spent', () => {
     const db = createSeedDB()
     const mariyam = byName(db, 'Mariyam Demo')
     assert.equal(tierFor(mariyam.lifetime).id, 'cat3')
+    mariyam.available = 1200 * POINT
     const result = dbPostSale(
       db,
-      { memberId: mariyam.id, receiptNo: 'R-4001', saleTotal: mvr('1000'), credit: mvr('1000') },
+      { memberId: mariyam.id, receiptNo: 'R-4001', saleTotal: mvr('1000'), credit: mvr('200') },
       staff,
     )
     assert.ok(result.ok)
-    assert.equal(result.value.sale.credit, 1000 * 100)
-    assert.equal(result.value.sale.cashDue, 0)
-    assert.equal(result.value.sale.earned, 0)
-    assert.equal(result.value.member.available, 0)
+    assert.equal(result.value.sale.credit, 200 * POINT)
+    assert.equal(result.value.sale.cashDue, mvr('800'))
+    assert.equal(result.value.sale.earned, 16 * POINT)
+    assert.equal(result.value.member.available, 1016 * POINT)
     assert.equal(tierFor(result.value.member.lifetime).id, 'cat3')
   })
 
-  it('caps credit at the lesser of the sale total and the balance', () => {
+  it('does not allow the locked 1,000-point balance itself to be spent', () => {
+    const sale = computeSale({ lifetime: 1000 * POINT, available: 1000 * POINT, saleTotal: mvr('100'), credit: mvr('1') })
+    assert.equal(sale.ok, false)
+    if (!sale.ok) assert.match(sale.error, /first 1,000 points stay locked/)
+  })
+
+  it('caps credit at the lesser of the sale total and points above the locked balance', () => {
     const sale = computeSale({ lifetime: 0, available: 1200 * POINT, saleTotal: mvr('800'), credit: mvr('900') })
     assert.equal(sale.ok, false)
   })

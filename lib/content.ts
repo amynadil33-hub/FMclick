@@ -46,7 +46,7 @@ export const DEFAULT_DHIVEHI = [
   '250 ޕޮއިންޓް: ކެޓަގަރީ 1 — 2ml ޕާރފިއުމް ސާމްޕަލެއް.',
   '500 ޕޮއިންޓް: ކެޓަގަރީ 2 — MVR 100 އަކަށް 1.5 ޕޮއިންޓް އަދި 5ml ސާމްޕަލެއް.',
   '1,000 ޕޮއިންޓް: ކެޓަގަރީ 3 — MVR 100 އަކަށް 2 ޕޮއިންޓް، 5ml ސާމްޕަލެއް، މަހަކު އެއްފަހަރު ހިލޭ ޕްރީއޯޑަރެއް އަދި އަހަރަކު އެއްފަހަރު އުފަންދުވަހުގެ ހަދިޔާއެއް.',
-  '1 ޕޮއިންޓް = MVR 1. ޕޮއިންޓް ބޭނުންކުރެވޭނީ 1,000 ޕޮއިންޓް ހުރުމުންނެވެ.',
+  'ފުރަތަމަ 1,000 ޕޮއިންޓް ބެލެހެއްޓޭނެ. 1,000 އަށް ވުރެ އިތުރު ކޮންމެ 1 ޕޮއިންޓަކީ MVR 1 ގެ ސްޓޯރ ކްރެޑިޓެވެ.',
 ].join('\n')
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -89,7 +89,7 @@ export const DEFAULT_SERVICES: Service[] = [
     slug: 'rewards',
     title: 'FM CLICK Rewards',
     summary:
-      'Earn points on every purchase, unlock branded perfume samples and use 1,000 points as MVR 1,000 store credit.',
+      'Earn points on every purchase, keep a locked balance of 1,000 points and use only additional points as store credit.',
     sortOrder: 4,
   },
 ]

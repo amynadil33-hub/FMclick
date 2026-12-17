@@ -326,8 +326,8 @@ begin
   select * into m from public.members where id = p_member_id for update;
   if not found then raise exception 'member_not_found'; end if;
 
-  if p_credit > 0 and m.available_points < 1000 then raise exception 'redemption_locked'; end if;
-  if p_credit > least(p_sale_total, m.available_points) then raise exception 'credit_exceeds_limit'; end if;
+  if p_credit > 0 and m.available_points <= 1000 then raise exception 'redemption_locked'; end if;
+  if p_credit > least(p_sale_total, greatest(m.available_points - 1000, 0)) then raise exception 'credit_exceeds_limit'; end if;
 
   -- Tier held at the start of the sale; earnings are on the amount paid after credit.
   v_tier := public.tier_for(m.lifetime_points);

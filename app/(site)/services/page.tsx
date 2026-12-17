@@ -60,8 +60,8 @@ export default async function ServicesPage() {
             <Eyebrow className="text-gold">FM CLICK Rewards</Eyebrow>
             <h2 className="text-balance font-serif text-3xl font-semibold md:text-5xl">Your loyalty, poured into a sample</h2>
             <p className="leading-relaxed text-ink-foreground/80">
-              Lifetime points decide your category, and spending points never lowers it. 1 point equals MVR 1 in store
-              credit once you have 1,000 available points.
+              Lifetime points decide your category, and spending points never lowers it. Your first 1,000 available
+              points stay locked; every point earned above 1,000 can be used as MVR 1 in store credit.
             </p>
             <div className="relative aspect-[4/5] overflow-hidden rounded-md">
               <Image

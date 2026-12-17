@@ -17,7 +17,7 @@ insert into public.services (slug, title, summary, sort_order) values
   ('original', '100% original fragrances', 'Authentic perfumes from popular international brands, selected for everyday freshness, evening elegance and special occasions.', 1),
   ('gift-wrapping', 'Gift wrapping', 'Tell us who it is for and we will wrap your fragrance beautifully, ready for birthdays, weddings and Eid.', 2),
   ('delivery', 'Free delivery', 'Free delivery on your order. Message us on WhatsApp to confirm coverage for your island and the timing.', 3),
-  ('rewards', 'FM CLICK Rewards', 'Earn points on every purchase, unlock branded perfume samples and use 1,000 points as MVR 1,000 store credit.', 4)
+  ('rewards', 'FM CLICK Rewards', 'Earn points on every purchase, keep a locked balance of 1,000 points and use only additional points as store credit.', 4)
 on conflict (slug) do nothing;
 
 insert into public.gallery_images (title, caption, alt, category, image_url, sort_order)

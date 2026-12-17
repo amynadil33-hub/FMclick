@@ -25,6 +25,7 @@ export interface Tier {
 }
 
 export const POINT = 100
+/** The first 1,000 available points are permanently reserved and cannot be spent. */
 export const REDEMPTION_MIN = 1000 * POINT
 export const MAX_SALE = 1_000_000 * 100
 export const MALDIVES_UTC_OFFSET_HOURS = 5
@@ -110,12 +111,16 @@ export function redemptionGap(available: number): number {
 }
 
 export function canRedeem(available: number): boolean {
-  return available >= REDEMPTION_MIN
+  return redeemablePoints(available) > 0
+}
+
+/** Points available to spend after preserving the locked 1,000-point base. */
+export function redeemablePoints(available: number): number {
+  return Math.max(0, available - REDEMPTION_MIN)
 }
 
 export function maxCredit(available: number, saleTotal: number): number {
-  if (!canRedeem(available)) return 0
-  return Math.min(available, saleTotal)
+  return Math.min(redeemablePoints(available), saleTotal)
 }
 
 /** Points (hundredths) earned on the cash paid, at the given tier. */
@@ -183,16 +188,17 @@ export function computeSale(input: SaleInput): Result<SaleComputation> {
   if (credit > 0 && !canRedeem(available)) {
     return {
       ok: false,
-      error: `Redemption needs at least 1,000 available points. ${formatPoints(
-        redemptionGap(available),
-      )} more points to unlock redemption.`,
+      error:
+        available < REDEMPTION_MIN
+          ? `${formatPoints(redemptionGap(available))} more points are needed to establish the locked 1,000-point balance. Only points above 1,000 can be used.`
+          : 'The first 1,000 points stay locked. Earn additional points before using store credit.',
     }
   }
   const limit = maxCredit(available, saleTotal)
   if (credit > limit) {
     return {
       ok: false,
-      error: `Store credit cannot exceed ${formatMvr(limit)} (the lesser of the sale total and the available balance).`,
+      error: `Store credit cannot exceed ${formatMvr(limit)} (the lesser of the sale total and the points above the locked 1,000-point balance).`,
     }
   }
 

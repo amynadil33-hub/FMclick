@@ -95,12 +95,12 @@ export default async function HomePage() {
           <div className="flex flex-col gap-5">
             <Eyebrow className="text-gold">FM CLICK Rewards</Eyebrow>
             <h2 className="text-balance font-serif text-3xl font-semibold md:text-5xl">
-              1,000 points can pay for an MVR 1,000 bottle.
+              Keep 1,000 points. Spend every point above it.
             </h2>
             <p className="max-w-md leading-relaxed text-ink-foreground/80">
-              Earn points on every purchase. Each point is worth MVR 1 in store credit once you have 1,000 available, so
-              your loyalty can cover a whole perfume. Reach higher categories for branded samples, monthly free
-              preorders and a birthday gift.
+              Earn points on every purchase. Your first 1,000 points remain locked, and each additional point is worth
+              MVR 1 in store credit. Reach higher categories for branded samples, monthly free preorders and a birthday
+              gift.
             </p>
             <div className="flex flex-wrap gap-3">
               <GoldLink href="/rewards/register">Join FM CLICK Rewards</GoldLink>

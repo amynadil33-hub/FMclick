@@ -11,6 +11,7 @@ import {
   canRedeem,
   formatMvr,
   formatPoints,
+  redeemablePoints,
   redemptionGap,
   tierProgress,
 } from '@/lib/loyalty/engine'
@@ -40,6 +41,7 @@ export default async function RewardsPage({
   const progress = tierProgress(member.lifetime)
   const benefits = benefitStatuses(member.lifetime, claims, new Date())
   const redeemable = canRedeem(member.available)
+  const spendable = redeemablePoints(member.available)
   const toRedeem = Math.min(100, (member.available / REDEMPTION_MIN) * 100)
 
   return (
@@ -111,8 +113,10 @@ export default async function RewardsPage({
           </div>
           <p className="text-sm leading-relaxed">
             {redeemable
-              ? `You can use up to ${formatMvr(member.available)} as store credit at the counter.`
-              : `${formatPoints(redemptionGap(member.available))} more points until you can redeem. 1 point = MVR 1 once you have 1,000.`}
+              ? `You can use up to ${formatMvr(spendable)} as store credit. Your first 1,000 points remain locked.`
+              : member.available >= REDEMPTION_MIN
+                ? 'Your first 1,000 points are locked. Earn additional points to use as store credit.'
+                : `${formatPoints(redemptionGap(member.available))} more points to build your locked 1,000-point balance. After that, only additional points can be used.`}
           </p>
         </div>
       </section>

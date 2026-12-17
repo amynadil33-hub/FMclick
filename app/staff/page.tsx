@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { FormMessage, inputClass } from '@/components/forms'
 import { BenefitPanel, EnrolForm, SaleForm } from '@/components/staff/staff-forms'
 import { repo } from '@/lib/data'
-import { benefitStatuses, canRedeem, formatMvr, formatPoints, tierFor } from '@/lib/loyalty/engine'
+import { benefitStatuses, formatMvr, formatPoints, redeemablePoints, tierFor } from '@/lib/loyalty/engine'
 
 const timeFmt = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -132,12 +132,16 @@ async function MemberWorkspace({ memberId, enrolled }: { memberId: string; enrol
             <dt className="text-xs text-ink-foreground/60">Lifetime</dt>
             <dd className="text-2xl font-semibold">{formatPoints(member.lifetime)}</dd>
           </div>
+          <div>
+            <dt className="text-xs text-ink-foreground/60">Spendable</dt>
+            <dd className="text-2xl font-semibold">{formatPoints(redeemablePoints(member.available))}</dd>
+          </div>
         </dl>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel title="Record a sale">
-          <SaleForm key={member.id} memberId={member.id} redeemable={canRedeem(member.available)} available={member.available} />
+          <SaleForm key={member.id} memberId={member.id} available={member.available} />
         </Panel>
         <Panel title="Benefits">
           <BenefitPanel memberId={member.id} benefits={benefits} />
