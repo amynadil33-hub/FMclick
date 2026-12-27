@@ -1,20 +1,30 @@
 'use client'
 
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, Search } from 'lucide-react'
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { whatsappLink } from '@/lib/content'
 import type { Product } from '@/lib/products'
 
 const money = new Intl.NumberFormat('en-US')
 
+function brandKey(brand: string) {
+  return brand.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
 export function ProductCatalog({ products, whatsapp }: { products: Product[]; whatsapp: string }) {
-  const [selectedBrand, setSelectedBrand] = useState('all')
-  const brands = useMemo(
-    () => [...new Set(products.map((product) => product.brand.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [products],
-  )
-  const visibleProducts = selectedBrand === 'all' ? products : products.filter((product) => product.brand === selectedBrand)
+  const [search, setSearch] = useState('')
+  const [selectedBrand, setSelectedBrand] = useState('')
+  const query = brandKey(search)
+  const brands = new Map<string, string>()
+  const visibleProducts: Product[] = []
+  for (const product of products) {
+    const key = brandKey(product.brand)
+    if (!key.includes(query)) continue
+    if (key && !brands.has(key)) brands.set(key, product.brand.trim())
+    if (!selectedBrand || key === selectedBrand) visibleProducts.push(product)
+  }
+  const brandOptions = [...brands].sort(([, a], [, b]) => a.localeCompare(b))
 
   if (products.length === 0) {
     return <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">New products are coming soon.</p>
@@ -22,41 +32,41 @@ export function ProductCatalog({ products, whatsapp }: { products: Product[]; wh
 
   return (
     <>
-      <div className="-mx-4 mb-7 overflow-x-auto px-4 pb-2" aria-label="Filter products by brand">
-        <div className="flex min-w-max gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedBrand('all')}
-            aria-pressed={selectedBrand === 'all'}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
-              selectedBrand === 'all'
-                ? 'border-ink bg-ink text-white'
-                : 'border-border bg-white/70 text-foreground hover:border-bronze hover:text-bronze'
-            }`}
+      <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+          Search brands
+          <span className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-bronze" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value)
+                setSelectedBrand('')
+              }}
+              placeholder="Enter a brand name"
+              className="min-h-11 w-full rounded-md border border-border bg-white/70 py-2 pr-3 pl-9 text-base"
+            />
+          </span>
+        </label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+          Filter by brand
+          <select
+            value={selectedBrand}
+            onChange={(event) => setSelectedBrand(event.target.value)}
+            disabled={brandOptions.length === 0}
+            className="min-h-11 w-full rounded-md border border-border bg-white/70 px-3 py-2 text-base disabled:opacity-60"
           >
-            All brands
-          </button>
-          {brands.map((brand) => (
-            <button
-              key={brand}
-              type="button"
-              onClick={() => setSelectedBrand(brand)}
-              aria-pressed={selectedBrand === brand}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
-                selectedBrand === brand
-                  ? 'border-ink bg-ink text-white'
-                  : 'border-border bg-white/70 text-foreground hover:border-bronze hover:text-bronze'
-              }`}
-            >
-              {brand}
-            </button>
-          ))}
-        </div>
+            <option value="">{query ? 'All matching brands' : 'All brands'}</option>
+            {brandOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
       </div>
 
       <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
-        {selectedBrand === 'all' ? 'All brands' : selectedBrand} · {visibleProducts.length}{' '}
-        {visibleProducts.length === 1 ? 'product' : 'products'}
+        {visibleProducts.length === 0
+          ? 'No brands match your search.'
+          : `${visibleProducts.length} ${visibleProducts.length === 1 ? 'product' : 'products'}`}
       </p>
 
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
