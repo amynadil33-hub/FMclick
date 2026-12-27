@@ -131,7 +131,7 @@ describe('FM CLICK Rewards', () => {
     assert.equal(locked.ok, false)
   })
 
-  it('allows one preorder per month and one birthday gift per year for Category 3', () => {
+  it('allows one preorder per month and one birthday gift per year for Diamond', () => {
     const db = createSeedDB()
     const ibrahim = byName(db, 'Ibrahim Demo')
     const dec = new Date('2026-12-07T10:00:00Z')

@@ -41,7 +41,7 @@ export const TIERS: Tier[] = [
   },
   {
     id: 'cat1',
-    name: 'Category 1',
+    name: 'Silver',
     min: 250 * POINT,
     rate: 1,
     sample: { benefit: 'sample_cat1', size: '2 ml' },
@@ -49,7 +49,7 @@ export const TIERS: Tier[] = [
   },
   {
     id: 'cat2',
-    name: 'Category 2',
+    name: 'Gold',
     min: 500 * POINT,
     rate: 1.5,
     sample: { benefit: 'sample_cat2', size: '5 ml' },
@@ -57,7 +57,7 @@ export const TIERS: Tier[] = [
   },
   {
     id: 'cat3',
-    name: 'Category 3',
+    name: 'Diamond',
     min: 1000 * POINT,
     rate: 2,
     sample: { benefit: 'sample_cat3', size: '5 ml' },
@@ -74,9 +74,9 @@ export const BENEFITS: Record<
   BenefitKind,
   { label: string; tier: TierId; period: 'once' | 'month' | 'year' }
 > = {
-  sample_cat1: { label: '2 ml branded sample (Category 1)', tier: 'cat1', period: 'once' },
-  sample_cat2: { label: '5 ml branded sample (Category 2)', tier: 'cat2', period: 'once' },
-  sample_cat3: { label: '5 ml branded sample (Category 3)', tier: 'cat3', period: 'once' },
+  sample_cat1: { label: '2 ml branded sample (Silver)', tier: 'cat1', period: 'once' },
+  sample_cat2: { label: '5 ml branded sample (Gold)', tier: 'cat2', period: 'once' },
+  sample_cat3: { label: '5 ml branded sample (Diamond)', tier: 'cat3', period: 'once' },
   preorder: { label: 'Free preorder (monthly)', tier: 'cat3', period: 'month' },
   birthday_gift: { label: 'Birthday gift (yearly)', tier: 'cat3', period: 'year' },
 }

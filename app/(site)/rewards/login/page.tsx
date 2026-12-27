@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : ''
 
   return (
-    <AuthShell title="Sign in" intro="Check your points, category and benefits. Staff and admins sign in here too.">
+    <AuthShell title="Sign in" intro="Check your points, tier and benefits. Staff and admins sign in here too.">
       <LoginForm next={next} />
       <p className="text-sm text-muted-foreground">
         New to FM CLICK Rewards?{' '}

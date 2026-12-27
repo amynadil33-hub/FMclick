@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { signOut } from '@/app/actions/auth'
 import { FormMessage, SubmitButton } from '@/components/forms'
+import { MembershipCard } from '@/components/rewards/membership-card'
 import { requireViewer } from '@/lib/auth'
 import { repo } from '@/lib/data'
 import {
@@ -63,61 +64,51 @@ export default async function RewardsPage({
         <p className="text-xs text-muted-foreground">This is a labelled demo member used for previewing the app.</p>
       )}
 
-      <section aria-label="Membership card" className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
-        <div className="flex flex-col justify-between gap-8 rounded-lg bg-ink p-6 text-ink-foreground md:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gold">{progress.current.name}</p>
-              <p className="mt-1 font-serif text-2xl font-semibold">{member.fullName}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs uppercase tracking-wider text-ink-foreground/60">Member code</p>
-              <p className="ltr-num font-mono text-2xl font-semibold tracking-wider text-gold">{member.code}</p>
-            </div>
-          </div>
+      <section aria-label="Membership and points" className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
+        <MembershipCard tier={progress.current} member={member} />
+
+        <div className="flex flex-col justify-between gap-5 rounded-lg border border-border p-5 sm:p-6">
           <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-ink-foreground/70">Lifetime points</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+              <h2 className="font-semibold">Lifetime points</h2>
               <span className="ltr-num font-medium">{formatPoints(member.lifetime)}</span>
             </div>
             <div
               role="progressbar"
-              aria-label="Progress to next category"
+              aria-label="Progress to next tier"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress.percent)}
-              className="h-2 overflow-hidden rounded-full bg-ink-foreground/15"
+              className="h-2 overflow-hidden rounded-full bg-muted"
             >
-              <div className="h-full rounded-full bg-gold" style={{ width: `${progress.percent}%` }} />
+              <div className="h-full rounded-full bg-bronze" style={{ width: `${progress.percent}%` }} />
             </div>
-            <p className="text-sm text-ink-foreground/75">
+            <p className="text-sm text-muted-foreground">
               {progress.next
                 ? `${formatPoints(progress.remaining)} more lifetime points to reach ${progress.next.name}.`
-                : 'You have reached the highest category.'}
+                : 'You have reached the highest tier.'}
             </p>
           </div>
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-lg border border-border p-6">
-          <p className="text-sm text-muted-foreground">Available points</p>
-          <p className="ltr-num font-serif text-5xl font-semibold">{formatPoints(member.available)}</p>
-          <div
-            role="progressbar"
-            aria-label="Progress to redemption"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(toRedeem)}
-            className="h-2 overflow-hidden rounded-full bg-muted"
-          >
-            <div className="h-full rounded-full bg-bronze" style={{ width: `${toRedeem}%` }} />
+          <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <h2 className="text-sm font-semibold">Store credit</h2>
+            <div
+              role="progressbar"
+              aria-label="Progress to redemption"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(toRedeem)}
+              className="h-2 overflow-hidden rounded-full bg-muted"
+            >
+              <div className="h-full rounded-full bg-bronze" style={{ width: `${toRedeem}%` }} />
+            </div>
+            <p className="text-sm leading-relaxed">
+              {redeemable
+                ? `You can use up to ${formatMvr(spendable)} as store credit. Your first 1,000 points remain locked.`
+                : member.available >= REDEMPTION_MIN
+                  ? 'Your first 1,000 points are locked. Earn additional points to use as store credit.'
+                  : `${formatPoints(redemptionGap(member.available))} more points to build your locked 1,000-point balance. After that, only additional points can be used.`}
+            </p>
           </div>
-          <p className="text-sm leading-relaxed">
-            {redeemable
-              ? `You can use up to ${formatMvr(spendable)} as store credit. Your first 1,000 points remain locked.`
-              : member.available >= REDEMPTION_MIN
-                ? 'Your first 1,000 points are locked. Earn additional points to use as store credit.'
-                : `${formatPoints(redemptionGap(member.available))} more points to build your locked 1,000-point balance. After that, only additional points can be used.`}
-          </p>
         </div>
       </section>
 

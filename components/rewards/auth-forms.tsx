@@ -54,7 +54,7 @@ export function JoinForm({ defaultName }: { defaultName: string }) {
       <Field label="Mobile number" htmlFor="join-phone" hint="7-digit Maldivian number, e.g. 7771234.">
         <input id="join-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required className={`${inputClass} ltr-num`} />
       </Field>
-      <Field label="Birthday (optional)" htmlFor="join-birthday" hint="Used for the Category 3 birthday gift.">
+      <Field label="Birthday (optional)" htmlFor="join-birthday" hint="Used for the Diamond birthday gift.">
         <input id="join-birthday" name="birthday" type="date" className={inputClass} />
       </Field>
       <FormMessage state={state} />

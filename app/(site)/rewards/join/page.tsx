@@ -18,7 +18,7 @@ export default async function JoinPage() {
         <div>
           <h2 className="font-serif text-xl font-semibold">Already joined in store?</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Link your existing membership to keep your points and category.
+            Link your existing membership to keep your points and tier.
           </p>
         </div>
         <LinkForm />

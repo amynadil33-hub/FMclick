@@ -1,10 +1,10 @@
 import { Gift, ShieldCheck, Sparkles, Truck, type LucideIcon } from 'lucide-react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { MembershipCard } from '@/components/rewards/membership-card'
 import { DhivehiText, Eyebrow, GoldLink, PageIntro } from '@/components/site/section'
 import { DEFAULT_DHIVEHI, whatsappLink } from '@/lib/content'
 import { repo } from '@/lib/data'
-import { TIERS, formatPoints } from '@/lib/loyalty/engine'
+import { TIERS, formatPoints, getTier } from '@/lib/loyalty/engine'
 
 export const metadata: Metadata = {
   title: 'Services',
@@ -60,18 +60,10 @@ export default async function ServicesPage() {
             <Eyebrow className="text-gold">FM CLICK Rewards</Eyebrow>
             <h2 className="text-balance font-serif text-3xl font-semibold md:text-5xl">Your loyalty, poured into a sample</h2>
             <p className="leading-relaxed text-ink-foreground/80">
-              Lifetime points decide your category, and spending points never lowers it. Your first 1,000 available
+              Lifetime points decide your tier, and spending points never lowers it. Your first 1,000 available
               points stay locked; every point earned above 1,000 can be used as MVR 1 in store credit.
             </p>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-md">
-              <Image
-                src="/images/dispensers-coolwater.jpg"
-                alt="FM CLICK branded perfume dispensers next to a Davidoff Cool Water display"
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover object-top"
-              />
-            </div>
+            <MembershipCard tier={getTier('cat2')} />
           </div>
           <div className="flex flex-col gap-8">
             <ol className="flex flex-col divide-y divide-gold/20 border-y border-gold/20">

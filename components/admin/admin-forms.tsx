@@ -144,7 +144,7 @@ export function EditImageForm({ image }: { image: GalleryImage }) {
 function ProductFields({ product, prefix }: { product?: Product; prefix: string }) {
   return (
     <>
-      <Field label="Brand" htmlFor={`${prefix}-brand`}>
+      <Field label="Brand / category" htmlFor={`${prefix}-brand`} hint="Products with the same brand are grouped together on the public page.">
         <input id={`${prefix}-brand`} name="brand" required defaultValue={product?.brand} className={inputClass} />
       </Field>
       <Field label="Product name" htmlFor={`${prefix}-name`}>
@@ -153,7 +153,7 @@ function ProductFields({ product, prefix }: { product?: Product; prefix: string 
       <Field label="Type and size" htmlFor={`${prefix}-detail`} hint="Example: Eau de Parfum · 100 ml">
         <input id={`${prefix}-detail`} name="detail" required defaultValue={product?.detail} className={inputClass} />
       </Field>
-      <Field label="Price (MVR)" htmlFor={`${prefix}-price`}>
+      <Field label="Price (MVR)" htmlFor={`${prefix}-price`} hint="You can change this price at any time and save the product.">
         <input
           id={`${prefix}-price`}
           name="price"
