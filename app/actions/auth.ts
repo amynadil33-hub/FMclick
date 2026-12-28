@@ -84,13 +84,20 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     redirect('/rewards/join')
   }
 
-  const origin = (await headers()).get('origin') ?? ''
+  const origin = (await headers()).get('origin')
+  const devRedirect = process.env.NODE_ENV === 'development'
+    ? process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL
+    : undefined
+  // The callback's default destination is the rewards join page.
+  const emailRedirectTo = devRedirect || (origin ? new URL('/auth/callback', origin).href : undefined)
+  if (!emailRedirectTo) return { error: 'We could not start email confirmation. Reload the sign-up page and try again.' }
+
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${origin}/auth/callback?next=/rewards/join`,
+      emailRedirectTo,
       data: { full_name: fullName },
     },
   })

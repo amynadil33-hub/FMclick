@@ -8,12 +8,17 @@ import { isDemoMode } from '@/lib/env'
 
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false } }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next: rawNext } = await searchParams
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const { next: rawNext, error } = await searchParams
   const next = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : ''
 
   return (
     <AuthShell title="Sign in" intro="Check your points, tier and benefits. Staff and admins sign in here too.">
+      {error === 'callback' && (
+        <p role="alert" className="text-sm text-destructive">
+          We couldn’t sign you in from that email link. If you already confirmed your email, sign in below.
+        </p>
+      )}
       <LoginForm next={next} />
       <p className="text-sm text-muted-foreground">
         New to FM CLICK Rewards?{' '}
