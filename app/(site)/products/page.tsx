@@ -23,7 +23,7 @@ export default async function ProductsPage() {
       <section className="mx-auto max-w-6xl px-4 pb-20 md:px-6 md:pb-28" aria-labelledby="products-heading">
         <div className="mb-8 flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
           <div>
-            <Eyebrow>Available now</Eyebrow>
+            <Eyebrow>Perfume catalog</Eyebrow>
             <h2 id="products-heading" className="mt-2 font-serif text-3xl font-semibold md:text-4xl">
               Signature fragrances
             </h2>
@@ -34,7 +34,17 @@ export default async function ProductsPage() {
           </p>
         </div>
 
-        <ProductCatalog products={products} whatsapp={settings.whatsapp} />
+        <ProductCatalog
+          products={products.map(({ id, brand, name, detail, imageUrl, price, isOutOfStock }) => ({
+            id,
+            brand,
+            name,
+            detail,
+            imageUrl,
+            price: isOutOfStock ? null : price,
+          }))}
+          whatsapp={settings.whatsapp}
+        />
 
         <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground">
           Availability and prices may change. Please confirm with FM CLICK before ordering.

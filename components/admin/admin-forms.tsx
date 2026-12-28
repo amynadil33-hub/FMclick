@@ -167,6 +167,10 @@ function ProductFields({ product, prefix }: { product?: Product; prefix: string 
         />
       </Field>
       <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+        <input name="isOutOfStock" type="checkbox" defaultChecked={product?.isOutOfStock ?? false} className="size-4 accent-[var(--bronze)]" />
+        Out of stock (hide the price on the public catalog)
+      </label>
+      <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
         <input name="isActive" type="checkbox" defaultChecked={product?.isActive ?? true} className="size-4 accent-[var(--bronze)]" />
         Show this product on the public products page
       </label>

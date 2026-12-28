@@ -7,7 +7,12 @@ export interface Product {
   imageUrl: string
   storagePath: string | null
   isActive: boolean
+  isOutOfStock: boolean
   sortOrder: number
+}
+
+export type CatalogProduct = Pick<Product, 'id' | 'brand' | 'name' | 'detail' | 'imageUrl'> & {
+  price: number | null
 }
 
 const product = (
@@ -27,6 +32,7 @@ const product = (
   imageUrl: `/products/${image}`,
   storagePath: null,
   isActive: true,
+  isOutOfStock: false,
   sortOrder,
 })
 

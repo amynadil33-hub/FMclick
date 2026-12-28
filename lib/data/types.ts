@@ -31,6 +31,7 @@ export interface ProductInput {
   detail: string
   price: number
   isActive: boolean
+  isOutOfStock: boolean
 }
 
 export interface Repo {

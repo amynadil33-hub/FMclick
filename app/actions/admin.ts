@@ -40,7 +40,14 @@ function productInput(formData: FormData): ProductInput | string {
   if (name.length < 2) return 'Enter the product name.'
   if (detail.length < 2) return 'Enter the fragrance type and size.'
   if (!Number.isFinite(price) || price <= 0 || price > 99999.99) return 'Enter a valid MVR price.'
-  return { brand, name, detail, price: Math.round(price * 100) / 100, isActive: formData.get('isActive') === 'on' }
+  return {
+    brand,
+    name,
+    detail,
+    price: Math.round(price * 100) / 100,
+    isActive: formData.get('isActive') === 'on',
+    isOutOfStock: formData.get('isOutOfStock') === 'on',
+  }
 }
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {

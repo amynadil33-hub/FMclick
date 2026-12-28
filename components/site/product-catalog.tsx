@@ -4,7 +4,7 @@ import { MessageCircle, Search } from 'lucide-react'
 import Image from 'next/image'
 import { useState } from 'react'
 import { whatsappLink } from '@/lib/content'
-import type { Product } from '@/lib/products'
+import type { CatalogProduct } from '@/lib/products'
 
 const money = new Intl.NumberFormat('en-US')
 
@@ -12,12 +12,12 @@ function brandKey(brand: string) {
   return brand.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
-export function ProductCatalog({ products, whatsapp }: { products: Product[]; whatsapp: string }) {
+export function ProductCatalog({ products, whatsapp }: { products: CatalogProduct[]; whatsapp: string }) {
   const [search, setSearch] = useState('')
   const [selectedBrand, setSelectedBrand] = useState('')
   const query = brandKey(search)
   const brands = new Map<string, string>()
-  const visibleProducts: Product[] = []
+  const visibleProducts: CatalogProduct[] = []
   for (const product of products) {
     const key = brandKey(product.brand)
     if (!key.includes(query)) continue
@@ -71,7 +71,11 @@ export function ProductCatalog({ products, whatsapp }: { products: Product[]; wh
 
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleProducts.map((product) => {
-          const message = `Hi FM CLICK, I would like to ask about ${product.brand} ${product.name} (${product.detail}) listed at MVR ${money.format(product.price)}.`
+          const fragrance = `${product.brand} ${product.name} (${product.detail})`
+          const price = product.price === null ? null : `MVR ${money.format(product.price)}`
+          const message = price === null
+            ? `Hi FM CLICK, do you know when ${fragrance} will be back in stock?`
+            : `Hi FM CLICK, I would like to ask about ${fragrance} listed at ${price}.`
 
           return (
             <li
@@ -94,12 +98,14 @@ export function ProductCatalog({ products, whatsapp }: { products: Product[]; wh
                 <p className="mt-2 text-sm text-muted-foreground">{product.detail}</p>
 
                 <div className="mt-auto flex items-end justify-between gap-4 pt-6">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Price</p>
-                    <p className="ltr-num mt-1 font-serif text-2xl font-semibold text-bronze">
-                      MVR {money.format(product.price)}
-                    </p>
-                  </div>
+                  {price === null ? (
+                    <p className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold text-muted-foreground">Out of stock</p>
+                  ) : (
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Price</p>
+                      <p className="ltr-num mt-1 font-serif text-2xl font-semibold text-bronze">{price}</p>
+                    </div>
+                  )}
                   <a
                     href={whatsappLink(whatsapp, message)}
                     target="_blank"

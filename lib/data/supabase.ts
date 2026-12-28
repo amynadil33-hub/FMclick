@@ -217,6 +217,7 @@ export const supabaseRepo: Repo = {
       imageUrl: r.image_url,
       storagePath: r.storage_path,
       isActive: r.is_active,
+      isOutOfStock: r.is_out_of_stock === true,
       sortOrder: r.sort_order,
     }))
   },
@@ -239,6 +240,7 @@ export const supabaseRepo: Repo = {
       detail: input.detail,
       price_mvr: input.price,
       is_active: input.isActive,
+      is_out_of_stock: input.isOutOfStock,
       image_url: pub.publicUrl,
       storage_path: path,
       sort_order: (last?.sort_order ?? 0) + 1,
@@ -259,6 +261,7 @@ export const supabaseRepo: Repo = {
         detail: input.detail,
         price_mvr: input.price,
         is_active: input.isActive,
+        is_out_of_stock: input.isOutOfStock,
       })
       .eq('id', id)
     return error ? fail(error) : ok
