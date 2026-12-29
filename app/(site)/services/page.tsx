@@ -1,8 +1,8 @@
 import { Gift, ShieldCheck, Sparkles, Truck, type LucideIcon } from 'lucide-react'
 import type { Metadata } from 'next'
 import { MembershipCard } from '@/components/rewards/membership-card'
-import { DhivehiText, Eyebrow, GoldLink, PageIntro } from '@/components/site/section'
-import { DEFAULT_DHIVEHI, whatsappLink } from '@/lib/content'
+import { Eyebrow, GoldLink, PageIntro } from '@/components/site/section'
+import { whatsappLink } from '@/lib/content'
 import { repo } from '@/lib/data'
 import { TIERS, formatPoints, getTier } from '@/lib/loyalty/engine'
 
@@ -83,10 +83,6 @@ export default async function ServicesPage() {
                 </li>
               ))}
             </ol>
-            <div className="rounded-md border border-gold/30 p-5">
-              <p className="mb-3 text-xs uppercase tracking-[0.2em] text-gold">ދިވެހިން</p>
-              <DhivehiText text={settings.loyaltyDhivehi || DEFAULT_DHIVEHI} className="text-ink-foreground/90" />
-            </div>
             <div className="flex flex-wrap gap-3">
               <GoldLink href="/rewards/register">Join FM CLICK Rewards</GoldLink>
               <GoldLink href="/rewards" variant="ghost-light">
