@@ -1,7 +1,7 @@
 'use server'
 
 import { cookies, headers } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import { DEMO_COOKIE } from '@/lib/auth'
 import { demoState } from '@/lib/data/demo'
 import { isDemoMode } from '@/lib/env'
@@ -111,12 +111,24 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   return { message: `Check ${email} for a confirmation link, then come back to finish joining.` }
 }
 
-export async function signOut() {
+async function endSession(scope: 'global' | 'local') {
   if (isDemoMode) {
     ;(await cookies()).delete(DEMO_COOKIE)
-  } else {
-    const supabase = await createClient()
-    await supabase.auth.signOut()
+    return null
   }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.signOut({ scope })
+  return error
+}
+
+export async function signOut() {
+  await endSession('global')
   redirect('/')
+}
+
+export async function cancelJoining() {
+  const error = await endSession('local')
+  if (error) redirect('/rewards/join?cancel=failed', RedirectType.replace)
+  redirect('/', RedirectType.replace)
 }
